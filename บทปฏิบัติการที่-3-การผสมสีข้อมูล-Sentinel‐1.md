@@ -1,6 +1,4 @@
-```
-
-// Get the VV collection.
+```// Get the VV collection.
 var collectionVV = ee.ImageCollection('COPERNICUS/S1_GRD')
     .filter(ee.Filter.eq('instrumentMode', 'IW'))
     .filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VV'))
