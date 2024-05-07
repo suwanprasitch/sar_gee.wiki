@@ -13,12 +13,4 @@ var im3 = ee.Image(collectionVV.filterDate('2021-06-01', '2021-07-06').mean());
 
 Map.addLayer(im1.addBands(im2).addBands(im3), {min: -25, max: 0}, 'VV stack');
 
-// // Get the VH collection.
-// var collectionVH = ee.ImageCollection('COPERNICUS/S1_GRD')
-//     .filter(ee.Filter.eq('instrumentMode', 'IW'))
-//     .filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VH'))
-//     .select(['VH']);
-    
 Map.setCenter(98.979263, 18.796143, 12); //เชียงใหม่
-// Collection max.  Zoom to Shanghai for an interesting visualization.
-// Map.addLayer(collectionVH.max(), {min: -25, max: 0}, 'max value', false);
