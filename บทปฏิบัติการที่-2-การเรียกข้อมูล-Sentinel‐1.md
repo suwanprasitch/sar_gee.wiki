@@ -1,6 +1,7 @@
 ในบทปฏิบัติการนี้เราจะมาทดลองผสมสีกับข้อมูล Sentinel-1
 
-```var CMU = ee.FeatureCollection('users/EarthSw/cm_amp');
+```
+var CMU = ee.FeatureCollection('users/EarthSw/cm_amp');
 Map.centerObject(CMU);
 Map.addLayer(CMU, {color: 'red'}, 'ขอบเขตอำเภอ');
 
