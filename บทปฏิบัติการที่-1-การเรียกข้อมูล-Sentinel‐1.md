@@ -1,41 +1,17 @@
-`// Define your area of interest (AOI)
-var aoi = ee.Geometry.Point([longitude, latitude]).buffer(10000);  // Update the coordinates accordingly
+var aoi = ee.Geometry.Point([98.95654205110542, 18.800369781565575]).buffer(10000);  // Specify the longitude and latitude
 
-// Load Sentinel-1 ImageCollection
-var s1 = ee.ImageCollection('COPERNICUS/S1_GRD')
-    .filterBounds(aoi)
-    .filterDate('2020-01-01', '2020-12-31')
-    .filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VV'))
-    .filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VH'))
-    .filter(ee.Filter.eq('orbitProperties_pass', 'DESCENDING'))
-    .select(['VV', 'VH']);
+// Load Sentinel-1 SAR data
+var sentinel1 = ee.ImageCollection('COPERNICUS/S1_GRD')
+  .filterBounds(aoi)
+  .filterDate('2023-01-01', '2023-01-31')
+  .filter(ee.Filter.eq('instrumentMode', 'IW'))
+  .filter(ee.Filter.listContains('transmitterReceiverPolarisation', 'VV'));
 
-// Compute the VH/VV ratio
-var ratio = s1.map(function(image) {
-  return image.select('VH').divide(image.select('VV')).rename('VH_VV_ratio');
-});
+// Select the VV polarization and visualize
+var imageVV = sentinel1.select('VV').median();
 
-// Compute median over the ImageCollection
-var median = ratio.median();
+// Visualization parameters
+var visParams = {min: -20, max: 0};
 
-// Sample the input imagery to get a FeatureCollection of training data
-var training = median.sample({
-  region: aoi,
-  scale: 10,
-  numPixels: 5000
-});
-
-// Instantiate the clusterer and train it
-var classifier = ee.Classifier.smileRandomForest(10).train({
-  features: training,
-  classProperty: 'landcover',  // Update or adjust the class property based on your actual data
-  inputProperties: ['VV', 'VH', 'VH_VV_ratio']
-});
-
-// Classify the Image
-var classified = median.classify(classifier);
-
-// Add the classified image layer to the map
-Map.centerObject(aoi, 10);
-Map.addLayer(classified, {min: 0, max: 1, palette: ['00FF00', 'FF0000']}, 'Classification');
-`
+Map.centerObject(aoi, 8);
+Map.addLayer(imageVV, visParams, 'Sentinel-1 VV');
